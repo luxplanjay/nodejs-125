@@ -19,6 +19,7 @@ export const getStudentById = async (req, res) => {
 };
 
 export const createStudent = async (req, res) => {
+  console.log("CONTROLLER > createStudent");
   const student = await Student.create(req.body);
   res.status(201).json(student);
 };
