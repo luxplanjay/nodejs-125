@@ -47,22 +47,3 @@ export const updateStudent = async (req, res) => {
 
   res.status(200).json(student);
 };
-
-// {
-//   category: "a b c";
-// }
-
-// реактиви
-// 1 dragons blood, 2 star dust
-
-// бухло
-// potion of strength {реактиви: [1, 2], stats: }
-
-// На бекенді
-// Зберігаємо колекціі реактивів та бухла
-// Зберігаємо колецію рецептів
-// ендпоінт для поєдання рективів у бухло post /inventory/potions > potion
-// ендпоінт списка бухла в інтвентарі get /intventory/potions
-
-// На фронті
-// Графічний Інтерфейс який робить запити на бекенд і показує користувачу результат
