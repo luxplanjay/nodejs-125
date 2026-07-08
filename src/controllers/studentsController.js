@@ -47,9 +47,9 @@ export const updateStudent = async (req, res) => {
   res.status(200).json(student);
 };
 
-{
-  category: "a b c";
-}
+// {
+//   category: "a b c";
+// }
 
 // реактиви
 // 1 dragons blood, 2 star dust
