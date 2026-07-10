@@ -1,6 +1,16 @@
 import { Joi, Segments } from "celebrate";
 import { isValidObjectId } from "mongoose";
 
+export const getStudentsSchema = {
+  [Segments.QUERY]: Joi.object({
+    page: Joi.number().integer().min(1),
+    perPage: Joi.number().integer().min(3).max(20),
+    gender: Joi.string().valid("male", "female", "other"),
+    minAvgMark: Joi.number().min(1).max(15),
+    search: Joi.string().trim().allow(""),
+  }),
+};
+
 export const createStudentSchema = {
   [Segments.BODY]: Joi.object({
     name: Joi.string().min(2).max(15).required(),
