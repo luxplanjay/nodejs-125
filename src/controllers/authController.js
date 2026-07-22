@@ -1,9 +1,12 @@
 import createHttpError from "http-errors";
 import bcrypt from "bcrypt";
 import crypto from "node:crypto";
+import jwt from "jsonwebtoken";
+
 import { User } from "../models/user.js";
 import { createSession, setSessionCookies } from "../services/auth.js";
 import { Session } from "../models/session.js";
+import { sendEmail } from "../utils/sendEmail.js";
 
 export const registerUser = async (req, res) => {
   const existingUser = await User.findOne({ email: req.body.email });
@@ -93,5 +96,66 @@ export const refreshUserSession = async (req, res) => {
 
   res.status(200).json({
     message: "Refresh success!",
+  });
+};
+
+export const requestResetEmail = async (req, res) => {
+  const user = await User.findOne({ email: req.body.email });
+  if (!user) {
+    return res.status(200).json({
+      message: "Email sent if user exists",
+    });
+  }
+
+  const token = jwt.sign(
+    { email: req.body.email, sub: user._id },
+    process.env.JWT_SECRET,
+    { expiresIn: "15m" },
+  );
+  console.log(token);
+
+  const frontEndUrl = `https://stackblitzstartersgg5wnrld-veip--3000--87cf54cd.local-credentialless.webcontainer.io/reset-pwd?token=${token}`;
+
+  try {
+    await sendEmail({
+      from: process.env.SMTP_FROM,
+      to: req.body.email,
+      subject: "Reset your password",
+      html: `<p>Click <a href="${frontEndUrl}">here</a> to reset your password</p>`,
+    });
+  } catch {
+    throw createHttpError(500, "Something went wrong please try again later");
+  }
+
+  res.status(200).json({});
+};
+
+export const resetPassword = async (req, res) => {
+  const { password, token } = req.body;
+
+  let payload;
+  try {
+    payload = jwt.verify(token, process.env.JWT_SECRET);
+  } catch {
+    throw createHttpError(401, "Invalid token");
+  }
+
+  const user = await User.findOne({ _id: payload.sub, email: payload.email });
+  if (!user) {
+    throw createHttpError(404, "No user");
+  }
+
+  const hashedPassword = await bcrypt.hash(req.body.password, 10);
+  await User.updateOne(
+    { _id: user._id },
+    {
+      password: hashedPassword,
+    },
+  );
+
+  await Session.deleteMany({ userId: user._id });
+
+  res.status(200).json({
+    message: "Password reset success!",
   });
 };
